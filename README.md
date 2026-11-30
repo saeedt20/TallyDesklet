@@ -24,16 +24,16 @@ The target desktop is **Linux Mint 22.3 Xfce on X11**. Positioning and stacking 
 
 ## Install
 
-Build the Rust package [from source](#build-and-test). From the checkout, on amd64, install it and launch the widget.
+For Linux Mint 22.3 and Ubuntu 24.04 on amd64, download the [Debian package](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.0/tallydesklet_0.4.0-1_amd64.deb) and [SHA256SUMS](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.0/SHA256SUMS) from the [v0.4.0 release](https://github.com/saeedt20/TallyDesklet/releases/tag/v0.4.0). In the download directory, verify and install the package.
 
 ```sh
-(cd dist && sha256sum -c SHA256SUMS)
-install -m 644 dist/tallydesklet_0.3.2-2_amd64.deb /tmp/tallydesklet_0.3.2-2_amd64.deb
-sudo apt install /tmp/tallydesklet_0.3.2-2_amd64.deb
+sha256sum -c SHA256SUMS
+install -m 644 tallydesklet_0.4.0-1_amd64.deb /tmp/tallydesklet_0.4.0-1_amd64.deb
+sudo apt install /tmp/tallydesklet_0.4.0-1_amd64.deb
 tallydesklet
 ```
 
-The previous published package is available on the [v0.3.2 release page](https://github.com/saeedt20/TallyDesklet/releases/tag/v0.3.2).
+You can also [build the package from source](#build-and-test).
 
 **Upgrading:** quit the running app with `tallydesklet --quit` before installation, then start it again. From Mint Meter, use `mint-meter --quit`; the compatibility launcher and one-time migration preserve existing data. See [migration details](docs/USAGE.md#upgrade-from-mint-meter).
 

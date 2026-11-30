@@ -1,4 +1,4 @@
-tallydesklet (0.3.2-2) unstable; urgency=medium
+tallydesklet (0.4.0-1) unstable; urgency=medium
 
   * Build the GTK 3 application and sampler as a native Rust executable.
   * Keep existing preferences, usage buckets and the Mint Meter command.

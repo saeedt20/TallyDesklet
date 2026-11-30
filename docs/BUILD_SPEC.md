@@ -16,7 +16,7 @@ Act as the developer of this project. Build, test, document, and package a worki
 
 Read this entire document before implementing. Inspect the actual development environment and any existing repository instructions. Make reasonable implementation decisions, record them briefly, and proceed through the work. Do not stop at a plan, static mockup, or partial scaffold. Ask questions only when a missing decision genuinely blocks progress. Do not claim that a test, installation, or desktop behavior was verified unless it actually was.
 
-The owner-selected name is **TallyDesklet**, package and command `tallydesklet`, current version `0.3.2`. The earlier name was Mint Meter. Use original artwork and no Apple branding.
+The owner-selected name is **TallyDesklet**, package and command `tallydesklet`, current version `0.4.0`. The earlier name was Mint Meter. Use original artwork and no Apple branding.
 
 On first launch, import legacy `mint-meter` preferences and usage only when the
 new `tallydesklet` file is absent, preserving the original files. Keep the

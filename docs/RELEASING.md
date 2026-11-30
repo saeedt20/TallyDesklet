@@ -45,11 +45,12 @@ commits.
 ## Publish
 
 After CI passes on the release commit, push an annotated tag matching
-`Cargo.toml`. Use these commands for a future 0.4.0 release.
+`Cargo.toml`. Set the version to match the release commit.
 
 ```sh
-git tag -a v0.4.0 -m "TallyDesklet 0.4.0"
-git push origin v0.4.0
+version=0.4.0
+git tag -a "v$version" -m "TallyDesklet $version"
+git push origin "v$version"
 ```
 
 The tag triggers the release workflow, which builds the package, runs the

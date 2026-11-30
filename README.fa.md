@@ -97,20 +97,25 @@
 
 ## نصب
 
-ابتدا بستهٔ Rust را [از کد منبع](#اجرا-و-ساخت-از-کد-منبع) بسازید. روی سیستم amd64 این فرمان‌ها را از پوشهٔ پروژه اجرا کنید.
+برای Linux Mint 22.3 و Ubuntu 24.04 روی معماری amd64،
+[بستهٔ Debian](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.0/tallydesklet_0.4.0-1_amd64.deb) و
+[فایل SHA256SUMS](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.0/SHA256SUMS) را از
+[صفحهٔ انتشار نسخهٔ ۰٫۴٫۰](https://github.com/saeedt20/TallyDesklet/releases/tag/v0.4.0) دریافت کنید.
+این فرمان‌ها را از پوشهٔ دریافت فایل‌ها اجرا کنید.
 
 <div dir="ltr">
 
 ```bash
-(cd dist && sha256sum -c SHA256SUMS)
-install -m 644 dist/tallydesklet_0.3.2-2_amd64.deb /tmp/tallydesklet_0.3.2-2_amd64.deb
-sudo apt install /tmp/tallydesklet_0.3.2-2_amd64.deb
+sha256sum -c SHA256SUMS
+install -m 644 tallydesklet_0.4.0-1_amd64.deb /tmp/tallydesklet_0.4.0-1_amd64.deb
+sudo apt install /tmp/tallydesklet_0.4.0-1_amd64.deb
 tallydesklet
 ```
 
 </div>
 
-بستهٔ قبلی در [صفحهٔ انتشار نسخهٔ ۰٫۳٫۲](https://github.com/saeedt20/TallyDesklet/releases/tag/v0.3.2) در دسترس است. پیش از ارتقا، برنامهٔ در حال اجرا را با `tallydesklet --quit` ببندید.
+برای معماری‌های دیگر می‌توانید بسته را [از کد منبع](#اجرا-و-ساخت-از-کد-منبع) بسازید.
+پیش از ارتقا، برنامهٔ در حال اجرا را با `tallydesklet --quit` ببندید.
 
 مدیر بستهٔ APT وابستگی‌های بسته را از مخازن توزیع
 نصب می‌کند. پس از نصب، **TallyDesklet** در بخش System فهرست برنامه‌ها دیده
@@ -235,7 +240,7 @@ sudo apt install build-essential pkg-config libgtk-3-dev libfontconfig-dev \
 
 ساخت بدون دسترسی ریشه، آزمون‌ها را اجرا می‌کند و بستهٔ مخصوص معماری سیستم
 را همراه با `dist/SHA256SUMS` می‌سازد. در معماری amd64 می‌توانید آن را با
-`sudo apt install ./dist/tallydesklet_0.3.2-2_amd64.deb` نصب کنید.
+`sudo apt install ./dist/tallydesklet_0.4.0-1_amd64.deb` نصب کنید.
 پایتون برای ابزار ساخت بسته و آزمون گرافیکی استفاده می‌شود.
 
 <details>

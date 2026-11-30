@@ -1,25 +1,35 @@
-# TallyDesklet 0.3.2 — Reliability fixes
+# TallyDesklet 0.4.0 — Rust release
 
-- Preserve usage history across backward date changes and restarts, within the existing seven-day storage bound.
-- Keep desktop controls effective during appearance previews.
-- Preserve per-metric warning cooldowns and literal filesystem paths.
-- Recover overflowing preference files, require the SVG loader, and ship the user guide.
-- Remove unused renderer imports and theme constants.
+TallyDesklet now runs as a native Rust application with GTK 3 and Cairo. It shows
+CPU, memory, disk capacity, network throughput and observed traffic totals on
+the Xfce desktop. The six themes, English and Persian layouts, and optional
+memory and disk alerts are available in the new build.
 
-## Install / upgrade
+Existing TallyDesklet settings and usage history carry over. The `mint-meter`
+command and first-launch migration remain available for Mint Meter users.
+The amd64 Debian package installs the compiled widget. APT resolves its GTK 3
+runtime dependencies.
 
-Download [tallydesklet_0.3.2-1_all.deb](https://github.com/saeedt20/TallyDesklet/releases/download/v0.3.2/tallydesklet_0.3.2-1_all.deb) and [SHA256SUMS](https://github.com/saeedt20/TallyDesklet/releases/download/v0.3.2/SHA256SUMS), then run in the download folder:
+## Install or upgrade
+
+Download [tallydesklet_0.4.0-1_amd64.deb](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.0/tallydesklet_0.4.0-1_amd64.deb) and
+[SHA256SUMS](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.0/SHA256SUMS) to the same directory.
+If upgrading, quit the running app with `tallydesklet --quit` or `mint-meter --quit` first.
 
 ```sh
 sha256sum -c SHA256SUMS
-tallydesklet --quit
-install -m 644 ./tallydesklet_0.3.2-1_all.deb /tmp/tallydesklet_0.3.2-1_all.deb
-sudo apt install /tmp/tallydesklet_0.3.2-1_all.deb
+install -m 644 tallydesklet_0.4.0-1_amd64.deb /tmp/tallydesklet_0.4.0-1_amd64.deb
+sudo apt install /tmp/tallydesklet_0.4.0-1_amd64.deb
 tallydesklet
 ```
 
-Restart the running process to load the fixes. The readable /tmp copy avoids APT's `_apt` home-folder access notice. Installation does not enable login startup.
+See the [English README](https://github.com/saeedt20/TallyDesklet/blob/v0.4.0/README.md),
+[Persian README](https://github.com/saeedt20/TallyDesklet/blob/v0.4.0/README.fa.md)
+and [GTK previews](https://github.com/saeedt20/TallyDesklet/blob/v0.4.0/docs/examples/README.md).
 
 ## Verification
 
-64 logic/package tests and 16 native GTK/notification tests passed locally, together with baseline, composited and 200% display-scale GUI smoke checks. The extracted package also passed launch, CLI and shutdown checks without system installation. Regression checks cover backward dates/restart, alert cooldowns, preview/desktop interaction, literal paths and preference recovery. Package checks retain the explicit public-document allowlist. See [the validation record](https://github.com/saeedt20/TallyDesklet/blob/v0.3.2/docs/TESTING.md) for the exact environment and results. Virtual X11 checks do not certify installation, hardware hotplug, suspend/resume or real login startup.
+Twenty headless tests and isolated GTK/Xfwm4 checks covered live sampling,
+settings and usage migration, locale switching, notifications and desktop
+controls. See the [validation record](https://github.com/saeedt20/TallyDesklet/blob/v0.4.0/docs/TESTING.md)
+for the test environments and physical-session checklist.
