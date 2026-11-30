@@ -14,6 +14,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 APP_VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
+PREVIEW_GALLERY = f"https://github.com/saeedt20/TallyDesklet/blob/v{APP_VERSION}/docs/examples/README.md"
+PREVIEW_IMAGES = f"https://raw.githubusercontent.com/saeedt20/TallyDesklet/v{APP_VERSION}/docs/examples/"
 
 
 def command(*args):
@@ -66,33 +68,35 @@ def stage(destination, binary):
         alias.symlink_to("tallydesklet")
     for source, target in (("data/tallydesklet.desktop", "usr/share/applications/tallydesklet.desktop"),
                            ("data/icons/tallydesklet.svg", "usr/share/icons/hicolor/scalable/apps/tallydesklet.svg"),
-                           ("debian/copyright", "usr/share/doc/tallydesklet/copyright"),
-                           ("README.md", "usr/share/doc/tallydesklet/README.md")):
+                           ("debian/copyright", "usr/share/doc/tallydesklet/copyright")):
         path = destination / target
         path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / source, path)
-    if (ROOT / "README.fa.md").is_file():
-        shutil.copyfile(ROOT / "README.fa.md", destination / "usr/share/doc/tallydesklet/README.fa.md")
+    documentation = destination / "usr/share/doc/tallydesklet"
+    for name in ("README.md", "README.fa.md"):
+        source = ROOT / name
+        if name == "README.fa.md" and not source.is_file():
+            continue
+        readme = source.read_text(encoding="utf-8")
+        readme = readme.replace("](docs/examples/README.md)", f"]({PREVIEW_GALLERY})")
+        readme = readme.replace("](docs/examples/", f"]({PREVIEW_IMAGES}")
+        readme = readme.replace('src="docs/examples/', f'src="{PREVIEW_IMAGES}')
+        readme = readme.replace('src="data/icons/tallydesklet.svg"',
+                                'src="../../icons/hicolor/scalable/apps/tallydesklet.svg"')
+        (documentation / name).write_text(readme, encoding="utf-8")
     shutil.copyfile(ROOT / "data/icons/tallydesklet.svg",
                     destination / "usr/share/icons/hicolor/scalable/apps/mint-meter.svg")
-    (destination / "usr/share/doc/tallydesklet/changelog.Debian.gz").write_bytes(
+    (documentation / "changelog.Debian.gz").write_bytes(
         gzip.compress((ROOT / "debian/changelog").read_bytes(), mtime=0))
     # Test captures and resource reports contain machine-specific readings.
     # Ship only the public project documentation, never the whole docs tree.
-    public_docs = destination / "usr/share/doc/tallydesklet/docs"
+    public_docs = documentation / "docs"
     public_docs.mkdir(parents=True, exist_ok=True)
     for name in ("BUILD_SPEC.md", "DESIGN.md", "TESTING.md", "RELEASING.md", "USAGE.md", "RELEASE_NOTES.md"):
         shutil.copyfile(ROOT / "docs" / name, public_docs / name)
-    # These reviewed previews contain fixed example data, never live captures.
-    for name in ("dark.png", "light.png", "settings.png", "persian.png", "settings-fa.png", "themes.png", "settings-display.png", "settings-desktop.png", "compact.png", "about-fa.png"):
-        source = ROOT / "docs/examples" / name
-        if source.is_file():
-            target = public_docs / "examples" / name
-            target.parent.mkdir(exist_ok=True)
-            shutil.copyfile(source, target)
     if (ROOT / "LICENSE").exists():
-        shutil.copyfile(ROOT / "LICENSE", destination / "usr/share/doc/tallydesklet/LICENSE")
-    crate_licenses(destination / "usr/share/doc/tallydesklet/rust-licenses")
+        shutil.copyfile(ROOT / "LICENSE", documentation / "LICENSE")
+    crate_licenses(documentation / "rust-licenses")
     man = destination / "usr/share/man/man1/tallydesklet.1.gz"
     man.parent.mkdir(parents=True, exist_ok=True)
     man.write_bytes(gzip.compress((ROOT / "data/tallydesklet.1").read_bytes(), mtime=0))

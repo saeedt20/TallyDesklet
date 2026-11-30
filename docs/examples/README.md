@@ -20,5 +20,5 @@ XDG_CONFIG_HOME="$profile" XDG_STATE_HOME="$profile/state" \
 rm -rf "$profile"
 ```
 
-The package explicitly whitelists reviewed preview filenames. Real desktop/live
-verification captures and resource logs remain ignored private local artifacts.
+The installed documentation links to these previews on GitHub. Keep real
+desktop captures and resource logs in the ignored local output directories.

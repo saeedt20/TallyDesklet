@@ -240,7 +240,7 @@ sudo apt install build-essential pkg-config libgtk-3-dev libfontconfig-dev \
 
 ساخت بدون دسترسی ریشه، آزمون‌ها را اجرا می‌کند و بستهٔ مخصوص معماری سیستم
 را همراه با `dist/SHA256SUMS` می‌سازد. در معماری amd64 می‌توانید آن را با
-`sudo apt install ./dist/tallydesklet_0.4.0-1_amd64.deb` نصب کنید.
+`sudo apt install ./dist/tallydesklet_0.4.0-2_amd64.deb` نصب کنید.
 پایتون برای ابزار ساخت بسته و آزمون گرافیکی استفاده می‌شود.
 
 <details>

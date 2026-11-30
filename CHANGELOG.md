@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Reduce the Debian download by linking to the preview gallery from the installed documentation.
+
 ## 0.4.0 — 30 November 2026
 
 - Port the GTK 3 application, settings, alerts and Linux metric collection to Rust.

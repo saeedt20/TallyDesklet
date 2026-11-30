@@ -38,9 +38,9 @@ startup, display changes and suspend/resume on the target desktop.
 
 Review the staged diff and package contents. Keep credentials, user
 preferences, usage history, live screenshots and generated packages out of
-Git. The [preview generator](examples/README.md) uses fixed example data that
-can be reviewed and committed. Use the public GitHub noreply identity for
-commits.
+Git. The preview generator uses fixed example data. The Debian package includes
+the text documentation and links to the full-resolution previews on GitHub.
+Use the public GitHub noreply identity for commits. [Preview gallery](https://github.com/saeedt20/TallyDesklet/blob/main/docs/examples/README.md)
 
 ## Publish
 
