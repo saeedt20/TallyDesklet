@@ -2,6 +2,7 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: TallyDesklet
 Upstream-Contact: saeedt20 <132300919+saeedt20@users.noreply.github.com>
 Source: https://github.com/saeedt20/tallydesklet
+Comment: Rust crate license notices are installed in /usr/share/doc/tallydesklet/rust-licenses/.
 
 Files: *
 Copyright: 2026 saeedt20

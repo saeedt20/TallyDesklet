@@ -6,13 +6,22 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install distribution dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-gi python3-gi-cairo python3-cairo python3-psutil gir1.2-gtk-3.0 librsvg2-common iproute2 build-essential debhelper dh-python lintian xvfb xauth xfwm4 xdotool wmctrl x11-utils desktop-file-utils
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libfontconfig-dev \
+            librsvg2-common iproute2 python3-gi gir1.2-gtk-3.0 dpkg-dev debhelper lintian \
+            xvfb xauth xfwm4 xdotool wmctrl x11-utils desktop-file-utils
+      - name: Prepare Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+          rustc --version
       - name: Build and test
         run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets --all-features -- -D warnings
           ./scripts/build-deb.sh
           desktop-file-validate data/tallydesklet.desktop
           ./scripts/gui-check.sh
@@ -21,8 +30,9 @@ jobs:
           lintian --fail-on error dist/*.deb
           cd dist && sha256sum -c SHA256SUMS
       - name: Conventional Debian build
-        run: dpkg-buildpackage -us -uc -b
-      - uses: actions/upload-artifact@v7.0.2
+        # Build dependencies above are supplied by apt and rustup on this runner.
+        run: dpkg-buildpackage -d -us -uc -b
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tallydesklet-deb
           path: |

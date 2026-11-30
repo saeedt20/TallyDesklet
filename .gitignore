@@ -28,3 +28,5 @@ __pycache__/
 /usage.json
 /debian/*.debhelper.log
 /debian/*.debhelper
+
+/target/

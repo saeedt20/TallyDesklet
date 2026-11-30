@@ -1,5 +1,21 @@
 # Testing TallyDesklet
 
+## Rust port — 30 November 2026
+
+- Twenty headless tests passed, covering the CLI, metrics, alerts, config and
+  Mint Meter migration, and usage persistence. Formatting and Clippy passed.
+  Rust 1.85 compiled all targets and preview features in a Cargo check.
+- The private GTK/D-Bus test verified compact preview, discard, Persian
+  layout, literal filesystem paths, Apply and localized opt-in notifications.
+- Baseline, composited and 200% Xfwm4 smoke tests passed on Debian 13 with
+  GTK 3.24.49 and Xfwm4 4.20.0. Window hints, dragging, workspace switching,
+  CLI forwarding and persistence were exercised.
+- The rootless and conventional Debian builds succeeded. The amd64 package's
+  checksum, file hashes, desktop launcher and `mint-meter` alias passed
+  verification. The extracted binary passed the Xfwm4 smoke test outside the
+  checkout, including a 60-second runtime sample.
+- The physical-session checklist below remains open for the Rust port.
+
 ## 0.3.2 reliability fixes — 28 October 2026
 
 - 64 logic/package tests passed. Default discovery reports one additional skipped
@@ -68,7 +84,7 @@ The rootless build, checksum check, and desktop-entry validation also passed.
 ## Isolated GUI checks
 
 ```sh
-sudo apt install xvfb xauth xfwm4 xdotool wmctrl x11-utils
+sudo apt install python3-gi gir1.2-gtk-3.0 xvfb xauth xfwm4 xdotool wmctrl x11-utils
 ./scripts/gui-check.sh
 ./scripts/gui-check.sh --composited
 ./scripts/gui-check.sh --hidpi

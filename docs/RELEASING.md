@@ -1,69 +1,57 @@
 # Releasing TallyDesklet
 
-The project uses the MIT license. Public maintainer metadata uses `saeedt20`
-and GitHub's noreply email. The upstream repository is
-https://github.com/saeedt20/tallydesklet.
+The project uses the MIT license and the public `saeedt20` maintainer identity.
 
-## Validate a release
+## Build and validate
 
-Update `src/tallydesklet/__init__.py` and the Debian changelog together; the
-builder checks their versions match. Update `CHANGELOG.md` and review the
-physical-session checklist in `TESTING.md`.
-Update `docs/RELEASE_NOTES.md` with release-specific features, installation,
-preview links, and verification limits before tagging.
+Use Rust 1.85 or newer and install the system dependencies in the
+[build instructions](../README.md#build-and-test). For a release, use the
+oldest supported Ubuntu/Mint base for the architecture you are packaging.
+
+Update the version in `Cargo.toml`, regenerate `Cargo.lock` and add a matching
+upstream version to `debian/changelog`. Update `CHANGELOG.md` and the
+release summary and upgrade instructions in `docs/RELEASE_NOTES.md`.
 
 ```sh
+cargo fmt --check
+cargo clippy --locked --all-targets --all-features -- -D warnings
 ./scripts/build-deb.sh
 ./scripts/gui-check.sh
 ./scripts/gui-check.sh --composited
 ./scripts/gui-check.sh --hidpi
-dpkg-deb --info dist/tallydesklet_0.3.2-1_all.deb
-dpkg-deb --contents dist/tallydesklet_0.3.2-1_all.deb
-lintian dist/tallydesklet_0.3.2-1_all.deb
 (cd dist && sha256sum -c SHA256SUMS)
 ```
 
-Verify installation, upgrade, launch outside the checkout, and removal on a
-disposable target machine. Test real desktop integration, suspend/resume,
-display changes, and login startup separately from virtual-display checks.
+The rootless build creates `dist/tallydesklet_<version>_<architecture>.deb`
+and `dist/SHA256SUMS`. Check `dpkg-deb --info`, `dpkg-deb --contents` and
+`lintian` against the new package. For the standard Debian build, use
+`dpkg-buildpackage -us -uc -b` with the dependencies in `debian/control`.
+The standard build writes the package to the checkout’s parent directory.
+Both build paths use Cargo's lockfile and the same staging routine.
 
-Rootless builds use stable source timestamps (`SOURCE_DATE_EPOCH` can override
-the default), sorted staging, and root ownership. Conventional builds use
-`dpkg-buildpackage -us -uc -b` and write to the checkout's parent directory.
+Verify installation, upgrade and removal on a disposable target machine.
+Run the GUI tests against an extracted package with
+`./scripts/gui-check.sh --installed-root <directory>`. Check native login
+startup, display changes and suspend/resume on the target desktop.
 
-## Privacy review before publication
+## Review before publishing
 
-Review `git diff --cached` and `git ls-files` before each push. Exclude local
-configuration, usage history, credentials, private environment reports, live
-screenshots, build caches, and generated packages. GUI artifacts stay under
-ignored `dist/`; package staging copies only the public Markdown docs.
-Review package contents as well as source: packages include maintainer metadata
-and documentation. Use the public noreply identity for commit authorship.
+Review the staged diff and package contents. Keep credentials, user
+preferences, usage history, live screenshots and generated packages out of
+Git. The [preview generator](examples/README.md) uses fixed example data that
+can be reviewed and committed. Use the public GitHub noreply identity for
+commits.
 
-## Publish a release
+## Publish
 
-First ensure main-branch CI passed. An explicitly pushed `v*` tag triggers
-`.github/workflows/release.yml`:
+After CI passes on the release commit, push an annotated tag matching
+`Cargo.toml`. Use these commands for a future 0.4.0 release.
 
 ```sh
-git tag -a v0.3.2 -m "TallyDesklet 0.3.2"
-git push origin v0.3.2
+git tag -a v0.4.0 -m "TallyDesklet 0.4.0"
+git push origin v0.4.0
 ```
 
-The workflow checks the license, public maintainer metadata, and matching
-version; runs tests and isolated GUI checks; builds and validates the package;
-then creates a release with the `.deb` and `SHA256SUMS`. Only that job receives
-contents-write permission. A normal main-branch push does not create a release.
-Keep built packages out of Git and attach them as release assets instead.
-
-Curated previews in `docs/examples/` are rendered with fixed example data and
-may be published. Live GUI captures and private reports under `dist/` remain
-excluded. Package staging copies only reviewed example images by name.
-
-
-For 0.3.2, confirm the 64 logic/data tests and 16 native GUI/notification checks,
-ordinary/composited/HiDPI Xfwm smoke checks, unmodified OFL fonts and reviewed
-synthetic preview captures. Releases created through the GitHub UI are supported:
-the existing tag workflow uploads verified artifacts to an existing release
-instead of failing on a duplicate release. Its contents-write permission remains
-limited to the pre-existing release job. Do not expand repository access.
+The tag triggers the release workflow, which builds the package, runs the
+tests and attaches the `.deb` and `SHA256SUMS` to the GitHub release. If the
+release already exists for that tag, the workflow updates its assets.

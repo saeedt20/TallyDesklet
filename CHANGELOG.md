@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Port the GTK 3 application, settings, alerts and Linux metric collection to Rust.
+- Preserve settings and traffic history from TallyDesklet and Mint Meter.
+- Build and test native, architecture-specific Debian packages with Cargo.
+
+
 ## 0.3.2 — 28 October 2026
 
 - Preserve recorded usage when the local date moves backward, including across restart.

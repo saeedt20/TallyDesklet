@@ -1,5 +1,15 @@
 # TallyDesklet — Complete Build Brief for Claude Code or Codex
 
+## Rust implementation
+
+The current implementation uses Rust 1.85+, GTK 3, Cairo and Pango. Linux
+procfs/sysfs, `statvfs` and `iproute2` supply live metrics. The runtime and
+standard Debian package contain a compiled binary and preserve the existing
+settings, usage documents, desktop behavior and `mint-meter` launcher.
+References to Python, psutil and architecture-independent packages below
+describe the original implementation. See [AGENTS.md](../AGENTS.md) for the
+current build and test commands.
+
 ## 1. Your task
 
 Act as the developer of this project. Build, test, document, and package a working Linux desktop system-monitor widget from this specification. Deliver runnable source code and an installable `.deb`, with a repository ready for GitHub.

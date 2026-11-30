@@ -8,6 +8,7 @@
   <a href="https://github.com/saeedt20/TallyDesklet/releases/latest"><img src="https://img.shields.io/github/v/release/saeedt20/TallyDesklet" alt="Latest release"></a>
   <a href="https://github.com/saeedt20/TallyDesklet/actions/workflows/ci.yml"><img src="https://github.com/saeedt20/TallyDesklet/actions/workflows/ci.yml/badge.svg" alt="Build and tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/language-Rust-orange" alt="Rust">
   <img src="https://img.shields.io/badge/desktop-Xfce-blue" alt="Xfce desktop">
 </p>
 <p align="center">
@@ -17,24 +18,26 @@
   <a href="https://github.com/saeedt20/TallyDesklet/issues">Report an issue</a>
 </p>
 
-TallyDesklet puts CPU, RAM, filesystem capacity, network speed and observed daily/weekly traffic on one desktop card. Built with **Python 3, native GTK 3, Cairo and psutil**, it keeps measurements and preferences on your computer.
+TallyDesklet puts CPU, RAM, filesystem capacity, network speed and observed daily/weekly traffic on one desktop card. Built in **Rust with native GTK 3 and Cairo**, it keeps measurements and preferences on your computer.
 
-Target: **Linux Mint 22.3 Xfce on X11**, Python **3.10+**. Other desktops may differ in positioning and stacking; full Wayland integration is not claimed.
+The target desktop is **Linux Mint 22.3 Xfce on X11**. Positioning and stacking depend on the window manager.
 
 ## Install
 
-Download **[tallydesklet_0.3.2-1_all.deb](https://github.com/saeedt20/TallyDesklet/releases/download/v0.3.2/tallydesklet_0.3.2-1_all.deb)** and [SHA256SUMS](https://github.com/saeedt20/TallyDesklet/releases/download/v0.3.2/SHA256SUMS). In the download folder:
+Build the Rust package [from source](#build-and-test). From the checkout, on amd64, install it and launch the widget.
 
 ```sh
-sha256sum -c SHA256SUMS
-install -m 644 ./tallydesklet_0.3.2-1_all.deb /tmp/tallydesklet_0.3.2-1_all.deb
-sudo apt install /tmp/tallydesklet_0.3.2-1_all.deb
+(cd dist && sha256sum -c SHA256SUMS)
+install -m 644 dist/tallydesklet_0.3.2-2_amd64.deb /tmp/tallydesklet_0.3.2-2_amd64.deb
+sudo apt install /tmp/tallydesklet_0.3.2-2_amd64.deb
 tallydesklet
 ```
 
+The previous published package is available on the [v0.3.2 release page](https://github.com/saeedt20/TallyDesklet/releases/tag/v0.3.2).
+
 **Upgrading:** quit the running app with `tallydesklet --quit` before installation, then start it again. From Mint Meter, use `mint-meter --quit`; the compatibility launcher and one-time migration preserve existing data. See [migration details](docs/USAGE.md#upgrade-from-mint-meter).
 
-APT resolves the system dependencies. The readable `/tmp` copy avoids `_apt` access notices from private home directories. Installation adds a launcher; it does not start the app or enable login startup. Run as your ordinary user.
+APT resolves the system dependencies. The readable `/tmp` copy avoids `_apt` access notices from private home directories. Installation adds a launcher. Login startup is opt-in. Run as your ordinary user.
 
 ## Preview
 
@@ -43,7 +46,7 @@ APT resolves the system dependencies. The readable `/tmp` copy avoids `_apt` acc
 <tr><td><img src="docs/examples/dark.png" alt="Dark native GTK card with example readings" width="320"></td><td><img src="docs/examples/light.png" alt="Light native GTK card with example readings" width="320"></td></tr>
 </table>
 
-*Actual GTK rendering with fixed example data, not personal desktop captures. [More themes and Persian previews](docs/examples/README.md).*
+*The native GTK widget rendered with fixed example data. [More themes and Persian previews](docs/examples/README.md).*
 
 ## Features
 
@@ -78,13 +81,15 @@ The gear opens Settings; right-click offers desktop controls. Login startup requ
 ```sh
 git clone https://github.com/saeedt20/TallyDesklet.git
 cd TallyDesklet
-sudo apt install python3 python3-gi python3-gi-cairo python3-cairo python3-psutil gir1.2-gtk-3.0 librsvg2-common iproute2
+sudo apt install build-essential pkg-config libgtk-3-dev libfontconfig-dev \
+  librsvg2-common iproute2 dpkg-dev python3
 ./scripts/dev-run.sh
-PYTHONPATH=src /usr/bin/python3 -m unittest discover -s tests -v
+cargo test --locked
 ./scripts/build-deb.sh
+(cd dist && sha256sum -c SHA256SUMS)
 ```
 
-Use the distribution Python; a regular pip environment may lack GTK bindings. Packaging is rootless, writes `dist/` and runs unit tests. See [release instructions](docs/RELEASING.md) and the [validation record](docs/TESTING.md) for isolated GUI, composited and HiDPI checks. Those checks do not prove real login, suspend/resume or physical hotplug behavior.
+Use Rust and Cargo **1.85 or newer**. The build produces an architecture-specific package in `dist/`. The packaging and GUI test tools use Python. See the [release instructions](docs/RELEASING.md) and [validation record](docs/TESTING.md) for isolated Xfwm4 tests.
 
 ## Help and license
 

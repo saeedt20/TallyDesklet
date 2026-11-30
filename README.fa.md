@@ -9,6 +9,7 @@
   <a href="https://github.com/saeedt20/TallyDesklet/actions/workflows/ci.yml"><img src="https://github.com/saeedt20/TallyDesklet/actions/workflows/ci.yml/badge.svg" alt="ساخت و آزمون‌ها"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="مجوز MIT"></a>
   <img src="https://img.shields.io/badge/desktop-Xfce-blue" alt="دسکتاپ Xfce">
+  <img src="https://img.shields.io/badge/language-Rust-orange" alt="زبان Rust">
   <img src="https://img.shields.io/badge/GTK-3-5FE3AF" alt="رابط بومی GTK 3">
 </p>
 <p align="center">
@@ -24,8 +25,7 @@
 <div dir="rtl">
 
 برنامهٔ TallyDesklet مصرف پردازنده و حافظه، فضای فایل‌سیستم، سرعت شبکه و حجم مصرف
-روزانه و هفتگی را روی یک کارت کوچک نشان می‌دهد. برنامه با **پایتون ۳، GTK 3
-بومی، Cairo و psutil** برای **Xfce روی X11** ساخته شده، به‌صورت پیش‌فرض زیر
+روزانه و هفتگی را روی یک کارت کوچک نشان می‌دهد. برنامه با **Rust، GTK 3 بومی و Cairo** برای **Xfce روی X11** ساخته شده، به‌صورت پیش‌فرض زیر
 پنجره‌های معمولی قرار می‌گیرد و داده‌ها و تنظیمات را روی رایانهٔ خودتان نگه می‌دارد.
 
 دسکتاپ هدف **Linux Mint 22.3 Xfce** است. با وابستگی‌های معادل، اجرای برنامه
@@ -97,29 +97,27 @@
 
 ## نصب
 
-فایل‌های **[tallydesklet_0.3.2-1_all.deb](https://github.com/saeedt20/TallyDesklet/releases/download/v0.3.2/tallydesklet_0.3.2-1_all.deb)** و
-**[SHA256SUMS](https://github.com/saeedt20/TallyDesklet/releases/download/v0.3.2/SHA256SUMS)**
-را دریافت کنید و فرمان‌های زیر را در پوشهٔ فایل‌های دریافت‌شده اجرا کنید:
+ابتدا بستهٔ Rust را [از کد منبع](#اجرا-و-ساخت-از-کد-منبع) بسازید. روی سیستم amd64 این فرمان‌ها را از پوشهٔ پروژه اجرا کنید.
 
 <div dir="ltr">
 
 ```bash
-sha256sum -c SHA256SUMS
-install -m 644 ./tallydesklet_0.3.2-1_all.deb /tmp/tallydesklet_0.3.2-1_all.deb
-tallydesklet --quit
-sudo apt install /tmp/tallydesklet_0.3.2-1_all.deb
+(cd dist && sha256sum -c SHA256SUMS)
+install -m 644 dist/tallydesklet_0.3.2-2_amd64.deb /tmp/tallydesklet_0.3.2-2_amd64.deb
+sudo apt install /tmp/tallydesklet_0.3.2-2_amd64.deb
 tallydesklet
 ```
 
 </div>
 
-مدیر بستهٔ APT وابستگی‌های پایتون، GTK 3، Cairo، psutil و iproute2 را از بسته‌های توزیع
+بستهٔ قبلی در [صفحهٔ انتشار نسخهٔ ۰٫۳٫۲](https://github.com/saeedt20/TallyDesklet/releases/tag/v0.3.2) در دسترس است. پیش از ارتقا، برنامهٔ در حال اجرا را با `tallydesklet --quit` ببندید.
+
+مدیر بستهٔ APT وابستگی‌های بسته را از مخازن توزیع
 نصب می‌کند. پس از نصب، **TallyDesklet** در بخش System فهرست برنامه‌ها دیده
 می‌شود. نصب، برنامه را اجرا نمی‌کند و اجرای هنگام ورود را فعال نمی‌کند.
 برنامه را با کاربر معمولی خود اجرا کنید.
 
-برنامه به **پایتون ۳٫۱۰ یا جدیدتر** نیاز دارد و برای کنترل موقعیت و ترتیب
-پنجره‌ها، **دسکتاپ X11** را هدف می‌گیرد. فرمان‌های این راهنما برای توزیع‌های
+برنامه برای کنترل موقعیت و ترتیب پنجره‌ها، **دسکتاپ X11** را هدف می‌گیرد. فرمان‌های این راهنما برای توزیع‌های
 مبتنی بر Debian و Ubuntu با مدیر بستهٔ `apt` هستند؛ داشتن بستهٔ `.deb` به‌تنهایی
 سازگاری با همهٔ توزیع‌ها را تضمین نمی‌کند.
 
@@ -207,7 +205,7 @@ BOOTTIME لینوکس استفاده می‌کنند که زمان تعلیق س
 
 ## اجرا و ساخت از کد منبع
 
-وابستگی‌های زمان اجرا را نصب کنید و از پایتون توزیع استفاده کنید:
+برای ساخت برنامه به Rust و Cargo نسخهٔ ۱٫۸۵ یا جدیدتر نیاز دارید. ابتدا وابستگی‌های سیستم را نصب کنید.
 
 <div dir="ltr">
 
@@ -215,34 +213,30 @@ BOOTTIME لینوکس استفاده می‌کنند که زمان تعلیق س
 git clone https://github.com/saeedt20/TallyDesklet.git
 cd TallyDesklet
 sudo apt update
-sudo apt install python3 python3-gi python3-gi-cairo python3-cairo \
-  python3-psutil gir1.2-gtk-3.0 librsvg2-common iproute2
+sudo apt install build-essential pkg-config libgtk-3-dev libfontconfig-dev \
+  librsvg2-common iproute2 dpkg-dev python3
 ./scripts/dev-run.sh
 ```
 
 </div>
 
-راه‌انداز از `/usr/bin/python3` استفاده می‌کند. محیط مجازی معمولی pip ممکن
-است رابط‌های پایتونی GTK توزیع را نداشته باشد. برای همان گزینه‌های خط فرمان در کد
-منبع، به‌جای `tallydesklet` از `./scripts/dev-run.sh` استفاده کنید.
+راه‌انداز با Cargo برنامهٔ Rust را می‌سازد. برای اجرای گزینه‌های خط فرمان از کد منبع، از `./scripts/dev-run.sh` استفاده کنید.
 
 برای ساخت بستهٔ نصب‌شدنی Debian:
 
 <div dir="ltr">
 
 ```bash
-sudo apt install dpkg
 ./scripts/build-deb.sh
 (cd dist && sha256sum -c SHA256SUMS)
 ```
 
 </div>
 
-ساخت بدون دسترسی ریشه، آزمون‌های واحد را اجرا می‌کند و فایل‌های
-**`dist/tallydesklet_0.3.2-1_all.deb`** و **`dist/SHA256SUMS`** را می‌سازد.
-ساخت را با sudo اجرا نکنید. برنامه با پایتون تفسیرشده اجرا می‌شود و به کامپایل
-بومی نیاز ندارد. کتابخانه‌های بومی GTK و psutil وابستگی‌های سیستم هستند؛
-خود برنامه هنگام اجرا چیزی دریافت نمی‌کند.
+ساخت بدون دسترسی ریشه، آزمون‌ها را اجرا می‌کند و بستهٔ مخصوص معماری سیستم
+را همراه با `dist/SHA256SUMS` می‌سازد. در معماری amd64 می‌توانید آن را با
+`sudo apt install ./dist/tallydesklet_0.3.2-2_amd64.deb` نصب کنید.
+پایتون برای ابزار ساخت بسته و آزمون گرافیکی استفاده می‌شود.
 
 <details>
 <summary>بسته‌بندی استاندارد Debian</summary>
@@ -252,7 +246,7 @@ sudo apt install dpkg
 <div dir="ltr">
 
 ```bash
-sudo apt install build-essential debhelper dh-python
+sudo apt install debhelper
 dpkg-buildpackage -us -uc -b
 ```
 
@@ -268,7 +262,7 @@ dpkg-buildpackage -us -uc -b
 <div dir="ltr">
 
 ```bash
-PYTHONPATH=src /usr/bin/python3 -m unittest discover -s tests -v
+cargo test --locked
 ./scripts/dev-run.sh --version
 ```
 
@@ -279,7 +273,7 @@ PYTHONPATH=src /usr/bin/python3 -m unittest discover -s tests -v
 <div dir="ltr">
 
 ```bash
-sudo apt install xvfb xauth xfwm4 xdotool wmctrl x11-utils
+sudo apt install python3-gi gir1.2-gtk-3.0 xvfb xauth xfwm4 xdotool wmctrl x11-utils
 ./scripts/gui-check.sh
 ./scripts/gui-check.sh --composited
 ./scripts/gui-check.sh --hidpi
@@ -287,10 +281,7 @@ sudo apt install xvfb xauth xfwm4 xdotool wmctrl x11-utils
 
 </div>
 
-گزارش بررسی نسخهٔ ۰٫۲٫۱ شامل **۴۴ آزمون واحد قطعی**، آزمون‌های رابط کاربری
-ایزوله در حالت عادی، با ترکیب‌گر و HiDPI، اجرای بستهٔ استخراج‌شده و ساخت
-بدون دسترسی ریشه و ساخت استاندارد Debian است. CI میزبانی‌شده از
-**Ubuntu 24.04** استفاده می‌کند.
+گزارش آزمون‌های Rust، بستهٔ Debian و نشست‌های ایزولهٔ Xfwm4 در [گزارش بررسی](docs/TESTING.md) آمده است.
 
 آزمون‌های رابط کاربری از نشست خصوصی D-Bus، نمایشگر ایزولهٔ Xvfb و تنظیمات
 موقت XDG استفاده می‌کنند. تصاویر و گزارش‌های منابع آن‌ها وارد Git یا مستندات
@@ -335,7 +326,7 @@ sudo apt remove tallydesklet
 
 | مشکل | بررسی پیشنهادی |
 | --- | --- |
-| خطای `No module named gi` یا `cairo` | وابستگی‌های سیستم را نصب کنید و از `/usr/bin/python3` استفاده کنید |
+| خطای ساخت GTK یا Fontconfig | بسته‌های `libgtk-3-dev` و `libfontconfig-dev` و ابزار `pkg-config` را نصب کنید |
 | کارت پیدا نمی‌شود | `tallydesklet --reset-position` و سپس `tallydesklet --settings` را اجرا کنید |
 | دیسک Unavailable است | مسیر موجود و قابل دسترسی را از تنظیمات انتخاب کنید |
 | شبکه Offline یا Unavailable است | مسیریابی را بررسی و رابط موردنظر را انتخاب کنید |

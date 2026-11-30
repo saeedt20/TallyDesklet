@@ -141,7 +141,7 @@ them only if you no longer need them.
 
 | Symptom | What to check |
 | --- | --- |
-| `No module named gi` or `cairo` | Install system dependencies and use `/usr/bin/python3` |
+| GTK or Fontconfig build dependency missing | Install `libgtk-3-dev`, `libfontconfig-dev` and `pkg-config` |
 | Widget seems missing | Run `tallydesklet --reset-position`, then `tallydesklet --settings` |
 | Disk is Unavailable | Select an existing, accessible path in Settings |
 | Network is Offline or Unavailable | Check routing and select the intended interface |

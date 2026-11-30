@@ -2,16 +2,16 @@ Source: tallydesklet
 Section: utils
 Priority: optional
 Maintainer: saeedt20 <132300919+saeedt20@users.noreply.github.com>
-Build-Depends: debhelper-compat (= 13), dh-python, python3, python3-psutil
+Build-Depends: debhelper-compat (= 13), cargo, rustc (>= 1.85), pkg-config, libgtk-3-dev, libfontconfig-dev, python3 (>= 3.11)
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
 
 Package: tallydesklet
-Architecture: all
+Architecture: any
 Conflicts: mint-meter
 Replaces: mint-meter
 Provides: mint-meter (= ${binary:Version})
-Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, python3-cairo, python3-psutil, gir1.2-gtk-3.0, librsvg2-common, iproute2, ${misc:Depends}, ${python3:Depends}
+Depends: ${shlibs:Depends}, ${misc:Depends}, librsvg2-common, iproute2
 Description: compact desktop system monitor for Xfce
  A lightweight GTK 3 desktop card showing live CPU, memory, filesystem
  capacity and network throughput with small history graphs. Includes

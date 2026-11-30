@@ -10,16 +10,23 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Verify owner metadata and version
         run: |
           test -s LICENSE
           ! grep -q 'example.invalid' debian/control
-          PYTHONPATH=src /usr/bin/python3 -c 'import os; from tallydesklet import __version__; assert os.environ["GITHUB_REF_NAME"] == "v" + __version__'
+          /usr/bin/python3 -c 'import os, tomllib; from pathlib import Path; assert os.environ["GITHUB_REF_NAME"] == "v" + tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]'
       - name: Install build and GUI dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-gi python3-gi-cairo python3-cairo python3-psutil gir1.2-gtk-3.0 librsvg2-common iproute2 xvfb xauth xfwm4 xdotool wmctrl x11-utils lintian desktop-file-utils
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libfontconfig-dev \
+            librsvg2-common iproute2 python3-gi gir1.2-gtk-3.0 dpkg-dev debhelper lintian \
+            xvfb xauth xfwm4 xdotool wmctrl x11-utils desktop-file-utils
+      - name: Prepare Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+          rustc --version
       - name: Verify and build
         run: |
           ./scripts/build-deb.sh

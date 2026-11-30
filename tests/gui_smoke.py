@@ -8,10 +8,8 @@ import argparse
 import os
 from pathlib import Path
 import subprocess
-import sys
 import tempfile
 import time
-import psutil
 
 import gi
 gi.require_version("Gdk", "3.0")
@@ -19,7 +17,7 @@ gi.require_version("GdkX11", "3.0")
 from gi.repository import Gdk, GLib
 
 ROOT = Path(__file__).resolve().parent.parent
-COMMAND = [str(ROOT / "scripts/dev-run.sh")]
+COMMAND = [os.environ.get("TALLYDESKLET_TEST_BINARY", str(ROOT / "target/debug/tallydesklet"))]
 
 
 def run(*args):
@@ -128,18 +126,25 @@ def soak(process, window, output):
     seconds = int(os.environ.get("TALLYDESKLET_SOAK_SECONDS", "0"))
     if not seconds:
         return
-    p = psutil.Process(process.pid)
-    cpu_start = sum(p.cpu_times()[:2])
+    stat = Path(f"/proc/{process.pid}/stat")
+    status = Path(f"/proc/{process.pid}/status")
+
+    def cpu_seconds():
+        fields = stat.read_text().rsplit(")", 1)[1].split()
+        return (int(fields[11]) + int(fields[12])) / os.sysconf("SC_CLK_TCK")
+
+    cpu_start = cpu_seconds()
     started = time.monotonic()
     rss = []
     for _ in range(seconds):
-        rss.append(p.memory_info().rss)
+        memory = next(line.split()[1] for line in status.read_text().splitlines() if line.startswith("VmRSS:"))
+        rss.append(int(memory) * 1024)
         time.sleep(1)
     elapsed = time.monotonic() - started
     report = {"seconds": round(elapsed, 2), "interval_seconds": 1,
-              "cpu_percent_one_core": round(100*(sum(p.cpu_times()[:2])-cpu_start)/elapsed, 3),
+              "cpu_percent_one_core": round(100*(cpu_seconds()-cpu_start)/elapsed, 3),
               "rss_mib_start": round(rss[0]/2**20, 2), "rss_mib_end": round(rss[-1]/2**20, 2),
-              "rss_mib_max": round(max(rss)/2**20, 2), "logical_cpus": psutil.cpu_count()}
+              "rss_mib_max": round(max(rss)/2**20, 2), "logical_cpus": os.cpu_count()}
     (ROOT / "dist/resource-check.json").write_text(json.dumps(report, indent=2) + "\n")
     screenshot(window, output / "dark-1x.png")
     print("RESOURCE", json.dumps(report), flush=True)
@@ -149,18 +154,18 @@ def main():
     global COMMAND
     parser = argparse.ArgumentParser()
     parser.add_argument("--installed-root", type=Path)
-    parser.add_argument("--proot", default="proot")
     options = parser.parse_args()
     if options.installed_root:
-        prefix = options.installed_root
-        COMMAND = [options.proot, "-b", f"{prefix}/usr/share/tallydesklet:/usr/share/tallydesklet",
-                   "-b", f"{prefix}/usr/bin/tallydesklet:/usr/bin/tallydesklet", "-w", "/tmp", "/usr/bin/tallydesklet"]
+        COMMAND = [str(options.installed_root.resolve() / "usr/bin/tallydesklet")]
     output = ROOT / "dist/gui-screenshots"
     if options.installed_root:
         output = ROOT / "dist/installed-screenshots"
     elif os.environ.get("GDK_SCALE") == "2":
         output = ROOT / "dist/hidpi-screenshots"
     output.mkdir(parents=True, exist_ok=True)
+    # Exercise the staged executable away from the source directory.
+    if options.installed_root:
+        os.chdir("/tmp")
     with tempfile.TemporaryDirectory(prefix="tallydesklet-gui-") as temp:
         env = dict(os.environ, XDG_CONFIG_HOME=temp, XDG_STATE_HOME=temp)
         log = Path(temp) / "stderr.log"
@@ -223,7 +228,7 @@ def main():
                     subprocess.run(COMMAND + ["--quit"], env=env, check=True, timeout=10)
                     assert process.wait(timeout=10) == 0
                     errors = log.read_text()
-                    assert "Traceback" not in errors and "CRITICAL" not in errors, errors
+                    assert "panicked at" not in errors and "CRITICAL" not in errors and "Gtk-WARNING" not in errors, errors
                     print(f"PASS {theme} {scale}x: geometry, screenshot, settings, single instance, Escape, reset, quit")
                     if errors:
                         print(errors)

@@ -1,3 +1,10 @@
+tallydesklet (0.3.2-2) unstable; urgency=medium
+
+  * Build the GTK 3 application and sampler as a native Rust executable.
+  * Keep existing preferences, usage buckets and the Mint Meter command.
+
+ -- saeedt20 <132300919+saeedt20@users.noreply.github.com>  Mon, 30 Nov 2026 22:00:00 +0000
+
 tallydesklet (0.3.2-1) unstable; urgency=medium
 
   * Preserve bounded usage history across backward clock and date changes.

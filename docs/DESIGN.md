@@ -1,11 +1,11 @@
 # Implementation decisions
 
-- Python 3 + distribution GTK 3/PyGObject, Cairo/Pango and psutil. Use system
-  packages so native runtime dependencies follow the distribution.
+- Rust with distribution GTK 3, Cairo, Pango and Fontconfig. The binary uses
+  Linux procfs/sysfs counters and `statvfs` for filesystem capacity.
 - A managed GTK toplevel uses DESKTOP + keep-below by default, NORMAL + keep-above
   in top mode. Never override-redirect, never a dock strut. The widget rejects
   focus, skips taskbar/pager, and settings remain an ordinary focusable dialog.
-- Logical design tokens live in `ui/theme.py`. The 320 × 330 canvas gives stable
+- Logical design tokens live in `src/presentation.rs`. The card canvas gives stable
   alignment as measurements change; Pango supplies the installed sans-serif
   font. Background alpha is separate from foreground text. Light-theme accent
   hues are darkened for contrast. Original SVG artwork is source, not generated
@@ -15,13 +15,13 @@
   tooltip. The main unfocused card is also recoverable through `--settings`.
 - Version 0.2 adds two columns above Network: weekly usage on the left, daily on
   the right. Both combine observed download/upload byte deltas on the selected
-  interface. Local calendar days and Sunday weeks use bounded daily buckets,
+  interface. Local calendar days and a configurable week start use bounded daily buckets,
   with one-minute atomic XDG-state checkpoints and a final worker-thread flush.
   Baselines are not persisted, so closed-app traffic is excluded. Reconnect/reset
   and gaps over 15 seconds do not contribute estimated traffic. A cross-midnight
   valid delta belongs to the later sample's day. The tooltip explains partial periods.
-- One sampler thread owns psutil's CPU baseline. UI receives a bounded queue;
-  a blocked filesystem read cannot freeze GTK. Route subprocesses have one-second
+- One sampler thread owns the CPU, network and usage baselines. The UI takes
+  the latest available sample. Route lookups have one-second
   deadlines and run off the UI thread. A slow filesystem can delay metric updates
   until the OS call returns; no parallel unbounded worker creation is used.
 - Linux CLOCK_BOOTTIME is monotonic and includes suspend. CPU and network warm
@@ -36,7 +36,7 @@
 - Gio/GTK D-Bus application identity provides one instance per login bus.
   CLI version/help do not need a display. Desktop recovery commands go to the
   running process. Configuration and autostart use XDG user paths only.
-- Version comes from the Python package; the build checks Debian changelog sync.
+- Version comes from `Cargo.toml`; the build checks Debian changelog sync.
   Conventional debhelper metadata and a rootless dpkg-deb fallback share one
   staging implementation. The fallback is useful on desktops lacking debhelper.
 - The owner selected MIT licensing and the GitHub username with a noreply
@@ -46,9 +46,8 @@
 
 - [GTK 3 window API](https://docs.gtk.org/gtk3/class.Window.html) and
   [window-type hints](https://docs.gtk.org/gtk3/method.Window.set_type_hint.html).
-- [psutil API](https://psutil.readthedocs.io/stable/), cross-checked against
-  docstrings and actual named tuples (`available`, `free`, `bytes_recv`,
-  `bytes_sent`, and `nowrap=False`).
+- [Linux procfs documentation](https://docs.kernel.org/filesystems/proc.html).
+- [statvfs(3)](https://man7.org/linux/man-pages/man3/statvfs.3.html).
 - [Xfwm documentation](https://docs.xfce.org/xfce/xfwm4/introduction).
 - [Autostart specification](https://specifications.freedesktop.org/autostart/latest/).
 - [Debian control fields](https://www.debian.org/doc/debian-policy/ch-controlfields.html).

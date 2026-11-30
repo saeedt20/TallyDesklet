@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "appearance": {
+    "theme": "ember",
+    "background_opacity": 0.94,
+    "scale": 1.0,
+    "accent_color": "#FF985C",
+    "custom_accent": false,
+    "units": "decimal",
+    "compact": false,
+    "reduced_motion": false
+  },
+  "display": {
+    "language": "en",
+    "digits": "auto",
+    "cpu": true,
+    "ram": true,
+    "disk": true,
+    "network": true,
+    "usage": true
+  },
+  "usage": {
+    "week_start": 6
+  },
+  "alerts": {
+    "enabled": false,
+    "ram": true,
+    "disk": true,
+    "ram_percent": 90,
+    "disk_percent": 90
+  },
+  "sampling": {
+    "interval_seconds": 1.0,
+    "history_seconds": 60,
+    "disk_interval_seconds": 10
+  },
+  "network": {
+    "interface": "auto"
+  },
+  "disk": {
+    "path": "/"
+  },
+  "window": {
+    "monitor": "primary",
+    "anchor": "top-right",
+    "margin": 24,
+    "position": null,
+    "locked": false,
+    "always_on_top": false,
+    "all_workspaces": true
+  }
+}
