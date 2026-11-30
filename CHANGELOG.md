@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.1 — 30 November 2026
 
 - Reduce the Debian download by linking to the preview gallery from the installed documentation.
 

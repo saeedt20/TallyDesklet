@@ -24,12 +24,12 @@ The target desktop is **Linux Mint 22.3 Xfce on X11**. Positioning and stacking 
 
 ## Install
 
-For Linux Mint 22.3 and Ubuntu 24.04 on amd64, download the [Debian package](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.0/tallydesklet_0.4.0-1_amd64.deb) and [SHA256SUMS](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.0/SHA256SUMS) from the [v0.4.0 release](https://github.com/saeedt20/TallyDesklet/releases/tag/v0.4.0). In the download directory, verify and install the package.
+For Linux Mint 22.3 and Ubuntu 24.04 on amd64, download the [Debian package](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.1/tallydesklet_0.4.1-1_amd64.deb) and [SHA256SUMS](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.1/SHA256SUMS) from the [v0.4.1 release](https://github.com/saeedt20/TallyDesklet/releases/tag/v0.4.1). In the download directory, verify and install the package.
 
 ```sh
 sha256sum -c SHA256SUMS
-install -m 644 tallydesklet_0.4.0-1_amd64.deb /tmp/tallydesklet_0.4.0-1_amd64.deb
-sudo apt install /tmp/tallydesklet_0.4.0-1_amd64.deb
+install -m 644 tallydesklet_0.4.1-1_amd64.deb /tmp/tallydesklet_0.4.1-1_amd64.deb
+sudo apt install /tmp/tallydesklet_0.4.1-1_amd64.deb
 tallydesklet
 ```
 

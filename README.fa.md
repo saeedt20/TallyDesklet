@@ -98,17 +98,17 @@
 ## نصب
 
 برای Linux Mint 22.3 و Ubuntu 24.04 روی معماری amd64،
-[بستهٔ Debian](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.0/tallydesklet_0.4.0-1_amd64.deb) و
-[فایل SHA256SUMS](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.0/SHA256SUMS) را از
-[صفحهٔ انتشار نسخهٔ ۰٫۴٫۰](https://github.com/saeedt20/TallyDesklet/releases/tag/v0.4.0) دریافت کنید.
+[بستهٔ Debian](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.1/tallydesklet_0.4.1-1_amd64.deb) و
+[فایل SHA256SUMS](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.1/SHA256SUMS) را از
+[صفحهٔ انتشار نسخهٔ ۰٫۴٫۱](https://github.com/saeedt20/TallyDesklet/releases/tag/v0.4.1) دریافت کنید.
 این فرمان‌ها را از پوشهٔ دریافت فایل‌ها اجرا کنید.
 
 <div dir="ltr">
 
 ```bash
 sha256sum -c SHA256SUMS
-install -m 644 tallydesklet_0.4.0-1_amd64.deb /tmp/tallydesklet_0.4.0-1_amd64.deb
-sudo apt install /tmp/tallydesklet_0.4.0-1_amd64.deb
+install -m 644 tallydesklet_0.4.1-1_amd64.deb /tmp/tallydesklet_0.4.1-1_amd64.deb
+sudo apt install /tmp/tallydesklet_0.4.1-1_amd64.deb
 tallydesklet
 ```
 
@@ -240,7 +240,7 @@ sudo apt install build-essential pkg-config libgtk-3-dev libfontconfig-dev \
 
 ساخت بدون دسترسی ریشه، آزمون‌ها را اجرا می‌کند و بستهٔ مخصوص معماری سیستم
 را همراه با `dist/SHA256SUMS` می‌سازد. در معماری amd64 می‌توانید آن را با
-`sudo apt install ./dist/tallydesklet_0.4.0-2_amd64.deb` نصب کنید.
+`sudo apt install ./dist/tallydesklet_0.4.1-1_amd64.deb` نصب کنید.
 پایتون برای ابزار ساخت بسته و آزمون گرافیکی استفاده می‌شود.
 
 <details>

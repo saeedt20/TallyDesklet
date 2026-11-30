@@ -48,7 +48,7 @@ After CI passes on the release commit, push an annotated tag matching
 `Cargo.toml`. Set the version to match the release commit.
 
 ```sh
-version=0.4.0
+version=0.4.1
 git tag -a "v$version" -m "TallyDesklet $version"
 git push origin "v$version"
 ```
