@@ -12,6 +12,7 @@ Conflicts: mint-meter
 Replaces: mint-meter
 Provides: mint-meter (= ${binary:Version})
 Depends: ${shlibs:Depends}, ${misc:Depends}, librsvg2-common, iproute2
+Suggests: xfce4-genmon-plugin
 Description: compact desktop system monitor for Xfce
  A lightweight GTK 3 desktop card showing live CPU, memory, filesystem
  capacity and network throughput with small history graphs. Includes

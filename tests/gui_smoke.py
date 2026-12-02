@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import time
+from xml.etree import ElementTree
 
 import gi
 gi.require_version("Gdk", "3.0")
@@ -173,7 +174,11 @@ def main():
             config = Path(temp) / "tallydesklet/config.json"
             usage_file = Path(temp) / "tallydesklet/usage.json"
             config.parent.mkdir(exist_ok=True)
-            config.write_text(json.dumps({"appearance": {"theme": theme, "scale": scale}}))
+            meter_enabled = theme == "light"
+            config.write_text(json.dumps({
+                "appearance": {"theme": theme, "scale": scale},
+                "display": {"panel_meter": meter_enabled},
+            }))
             with log.open("w") as stream:
                 process = subprocess.Popen(COMMAND, env=env, stdout=stream, stderr=stream)
                 try:
@@ -185,6 +190,13 @@ def main():
                     while context.pending():
                         context.iteration(False)
                     assert process.poll() is None, log.read_text()
+                    meter = run(*COMMAND, "--panel-meter")
+                    panel = ElementTree.fromstring(f"<panel>{meter}</panel>")
+                    if meter_enabled:
+                        assert "↓" in panel.findtext("txt") and "↑" in panel.findtext("txt"), meter
+                        assert "TallyDesklet" in panel.findtext("tool"), meter
+                    else:
+                        assert not panel.findtext("txt"), meter
                     active = run("xprop", "-root", "_NET_ACTIVE_WINDOW")
                     assert hex(int(window)) not in active, "Widget stole focus"
                     screen_scale = int(os.environ.get("GDK_SCALE", "1"))
@@ -227,6 +239,7 @@ def main():
                     assert json.loads(config.read_text())["window"]["position"] is None
                     subprocess.run(COMMAND + ["--quit"], env=env, check=True, timeout=10)
                     assert process.wait(timeout=10) == 0
+                    assert run(*COMMAND, "--panel-meter") == "<txt></txt><tool></tool>"
                     errors = log.read_text()
                     assert "panicked at" not in errors and "CRITICAL" not in errors and "Gtk-WARNING" not in errors, errors
                     print(f"PASS {theme} {scale}x: geometry, screenshot, settings, single instance, Escape, reset, quit")

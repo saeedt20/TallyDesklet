@@ -1,9 +1,9 @@
 //! Native settings with reversible preview and explicit Apply.
 
 use super::{
-    icon, localize_direction, name,
+    icon, name,
     render::{self, Rect, TextStyle},
-    style,
+    style, widget_direction,
 };
 use crate::{
     app::App,
@@ -295,6 +295,8 @@ impl Settings {
     }
 
     fn build(self: &Rc<Self>) {
+        let loc = self.locale();
+        gtk::Widget::set_default_direction(widget_direction(loc.rtl));
         for child in self.sidebar.children() {
             self.sidebar.remove(&child);
         }
@@ -304,7 +306,6 @@ impl Settings {
         self.nav.borrow_mut().clear();
         self.tiles.borrow_mut().clear();
 
-        let loc = self.locale();
         self.dialog.set_title(loc.text("TallyDesklet Settings"));
         self.header
             .set_title(Some(loc.text("TallyDesklet Settings")));
@@ -312,11 +313,10 @@ impl Settings {
         self.close.set_use_underline(true);
         self.apply.set_label(loc.text("_Apply"));
         self.apply.set_use_underline(true);
-        self.status.set_xalign(0.);
         let brand = gtk::Label::new(Some(if self.compact_nav {
-            "TD"
+            loc.text("TD")
         } else {
-            "TallyDesklet"
+            loc.text("TallyDesklet")
         }));
         style(&brand, "brand");
         self.sidebar.pack_start(&brand, false, false, 8);
@@ -360,13 +360,12 @@ impl Settings {
             self.stack.add_named(&scroll(&content), page.id());
         }
         self.sidebar.pack_end(
-            &gtk::Label::new(Some(env!("CARGO_PKG_VERSION"))),
+            &gtk::Label::new(Some(&loc.number(env!("CARGO_PKG_VERSION")))),
             false,
             false,
             8,
         );
 
-        localize_direction(&self.dialog, loc.rtl);
         self.show_page(self.page.get());
         self.update_style();
         self.body.show_all();
@@ -452,6 +451,7 @@ impl Settings {
         let color = gtk::ColorButton::with_rgba(
             &gdk::RGBA::parse(&a.accent_color).expect("validated accent"),
         );
+        color.set_title(self.locale().text("Accent color"));
         color.set_use_alpha(false);
         color.set_sensitive(a.custom_accent);
         let weak = Rc::downgrade(self);
@@ -586,6 +586,15 @@ impl Settings {
                 settings.changed(false);
             }
         });
+        self.toggle(
+            &g,
+            "Panel network meter",
+            cfg.display.panel_meter,
+            false,
+            |c, value| {
+                c.display.panel_meter = value;
+            },
+        );
         self.combo(
             &g,
             "Week starts on",
@@ -599,7 +608,7 @@ impl Settings {
         path.set_text(&cfg.disk.path);
         path.set_width_chars(14);
         path.set_max_width_chars(20);
-        style(&path, "literal");
+        path.set_direction(gtk::TextDirection::Ltr);
         let weak = Rc::downgrade(self);
         path.connect_changed(move |path| {
             if let Some(settings) = weak.upgrade() {
@@ -620,6 +629,10 @@ impl Settings {
         });
         line.pack_end(&browse, false, false, 0);
         self.row(&g, "Disk path", &line);
+        self.hint(
+            page,
+            "In Xfce Generic Monitor, use tallydesklet --panel-meter and turn off its label.",
+        );
         self.hint(
             page,
             "Disk: capacity of the filesystem containing this path, not read/write speed.",
@@ -721,10 +734,10 @@ impl Settings {
 
     fn about(&self, page: &gtk::Box) {
         let loc = self.locale();
-        let title = label("TallyDesklet");
+        let title = label(loc.text("TallyDesklet"));
         style(&title, "page-title");
         page.pack_start(&title, false, false, 0);
-        self.hint(page, env!("CARGO_PKG_VERSION"));
+        self.hint(page, &loc.number(env!("CARGO_PKG_VERSION")));
         self.hint(
             page,
             "All measurements and preferences stay on your computer.",
@@ -824,9 +837,9 @@ impl Settings {
         let weak = Rc::downgrade(self);
         combo.connect_changed(move |combo| {
             if let (Some(settings), Some(id)) = (weak.upgrade(), combo.active_id()) {
-                let before = settings.locale().rtl;
+                let before = settings.locale();
                 edit(&mut settings.draft.borrow_mut(), &id);
-                if before != settings.locale().rtl {
+                if before != settings.locale() {
                     settings.build();
                 }
                 settings.changed(preview);
@@ -850,7 +863,7 @@ impl Settings {
         control.set_value(value);
         control.set_digits(digits);
         control.set_hexpand(true);
-        style(&control, "literal");
+        control.set_flippable(true);
         title.set_mnemonic_widget(Some(&control));
         name(&control, self.locale().text(key));
         area.pack_start(&title, false, false, 0);
@@ -895,7 +908,6 @@ impl Settings {
             Some(&self.dialog),
             gtk::FileChooserAction::SelectFolder,
         );
-        localize_direction(&chooser, loc.rtl);
         chooser.add_buttons(&[
             (loc.text("Cancel"), gtk::ResponseType::Cancel),
             (loc.text("Choose"), gtk::ResponseType::Accept),
@@ -1009,7 +1021,6 @@ impl Settings {
                 (loc.text("Discard changes"), gtk::ResponseType::Accept),
             ]);
             confirm.set_default_response(gtk::ResponseType::Cancel);
-            localize_direction(&confirm, loc.rtl);
             let response = confirm.run();
             // This transient is finished, and the response has already been read.
             unsafe {

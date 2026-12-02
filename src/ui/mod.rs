@@ -17,17 +17,6 @@ pub fn widget_direction(rtl: bool) -> gtk::TextDirection {
     }
 }
 
-pub fn localize_direction(widget: &impl IsA<gtk::Widget>, rtl: bool) {
-    widget.set_direction(widget_direction(
-        rtl && !widget.style_context().has_class("literal"),
-    ));
-    if let Some(container) = widget.as_ref().downcast_ref::<gtk::Container>() {
-        for child in container.children() {
-            localize_direction(&child, rtl);
-        }
-    }
-}
-
 pub fn style(widget: &impl IsA<gtk::Widget>, class: &str) {
     widget.style_context().add_class(class);
 }

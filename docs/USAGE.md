@@ -44,6 +44,19 @@ before discarding unsaved changes. Existing preferences, usage and startup choic
 survive upgrade; legacy dark/light themes and chosen accent colors are preserved.
 Fresh installs default to Ember. Font registration is process-private.
 
+## Xfce panel network meter
+
+1. Open **Settings → Monitoring**, turn on **Panel network meter** and click **Apply**.
+2. Install `xfce4-genmon-plugin` if **Generic Monitor** is missing from Xfce’s
+   **Add New Items** dialog. Add **Generic Monitor** to your panel and move it
+   to the end or to your preferred position.
+3. Open the item’s **Properties**, enter `tallydesklet --panel-meter` in
+   **Command**, turn off **Label** and set **Period** to one second.
+
+The panel displays live download and upload speeds for the same interface,
+units and numerals as the card. Hover for status. The readings clear when the
+option is off or TallyDesklet is closed.
+
 ## Upgrade from Mint Meter
 
 Quit the old app with `mint-meter --quit` before installing the new package.

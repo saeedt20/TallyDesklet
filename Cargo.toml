@@ -1,6 +1,6 @@
 [package]
 name = "tallydesklet"
-version = "0.4.1"
+version = "0.5.0"
 edition = "2021"
 rust-version = "1.85"
 description = "A compact GTK desktop system monitor for Linux"
@@ -23,6 +23,7 @@ debug = 0
 debug = 0
 
 [profile.release]
+opt-level = "s"
 strip = true
 
 [features]

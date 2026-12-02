@@ -611,7 +611,7 @@ pub fn draw(cr: &cairo::Context, cfg: &Config, data: CardData<'_>, composited: b
         pad: 18.,
         end: width - 18.,
     };
-    face.value(
+    face.label(
         "TallyDesklet",
         face.start(),
         15.,

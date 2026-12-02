@@ -30,6 +30,7 @@ fn preferences_validate_independently_and_keep_legacy_theme_and_accent() {
         (2., 0.35)
     );
     assert!(cfg.display.cpu);
+    assert!(!cfg.display.panel_meter);
     assert_eq!(cfg.alerts.ram_percent, 50);
     assert_eq!(cfg.alerts.disk_percent, 99);
     assert!(!cfg.alerts.enabled);

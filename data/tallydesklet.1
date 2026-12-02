@@ -1,9 +1,9 @@
-.TH TALLYDESKLET 1 "November 2026" "TallyDesklet 0.4.1" "User Commands"
+.TH TALLYDESKLET 1 "December 2026" "TallyDesklet 0.5.0" "User Commands"
 .SH NAME
 tallydesklet \- compact desktop system monitor
 .SH SYNOPSIS
 .B tallydesklet
-.RB [ --settings | --reset-position | --quit | --version ]
+.RB [ --settings | --reset-position | --quit | --version | --panel-meter ]
 .SH DESCRIPTION
 Shows CPU, RAM, filesystem capacity and throughput on one routed network
 interface. Designed for Xfce on X11. Launching again opens preferences.
@@ -35,6 +35,10 @@ Quit the running instance.
 .TP
 .B --version
 Print the version without opening a display.
+.TP
+.B --panel-meter
+Print live download and upload speeds for Xfce Generic Monitor when the panel
+meter is enabled in Settings. Reads the running instance over the session bus.
 .SH FILES
 .PP
 Legacy mint-meter preferences and usage are copied on first launch only if

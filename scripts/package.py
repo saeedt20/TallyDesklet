@@ -124,7 +124,7 @@ def build(executable):
         control = (f"Package: tallydesklet\nVersion: {version}\nArchitecture: {arch}\n"
                    f"Section: {source['Section']}\nPriority: optional\nMaintainer: {source['Maintainer']}\n"
                    f"Depends: {deps}\nInstalled-Size: {(total+1023)//1024}\nDescription: {binary['Description']}\n")
-        for field in ("Conflicts", "Replaces", "Provides"):
+        for field in ("Conflicts", "Replaces", "Provides", "Suggests"):
             if binary[field]:
                 control += f"{field}: {binary[field].replace('${binary:Version}', version)}\n"
         (control_dir / "control").write_text(control)

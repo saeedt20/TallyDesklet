@@ -2,6 +2,7 @@
 Version=1.0
 Type=Application
 Name=TallyDesklet
+Name[fa]=تالی‌دسکلت
 Comment=Compact desktop CPU, memory, storage and network monitor
 Comment[fa]=پایش پردازنده، رم، دیسک و شبکه روی میزکار
 Exec=tallydesklet

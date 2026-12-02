@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="data/icons/tallydesklet.svg" alt="نشان TallyDesklet" width="72" height="72">
+  <img src="data/icons/tallydesklet.svg" alt="نشان تالی‌دسکلت" width="72" height="72">
 </p>
 
-<h1 align="center">TallyDesklet</h1>
+<h1 align="center" dir="rtl">تالی‌دسکلت</h1>
 <p align="center">نمایشگر کوچک وضعیت سیستم، روی دسکتاپ لینوکس شما.</p>
 <p align="center" dir="ltr">
   <a href="https://github.com/saeedt20/TallyDesklet/releases/latest"><img src="https://img.shields.io/github/v/release/saeedt20/TallyDesklet" alt="آخرین نسخه"></a>
@@ -24,7 +24,7 @@
 
 <div dir="rtl">
 
-برنامهٔ TallyDesklet مصرف پردازنده و حافظه، فضای فایل‌سیستم، سرعت شبکه و حجم مصرف
+برنامهٔ تالی‌دسکلت مصرف پردازنده و حافظه، فضای فایل‌سیستم، سرعت شبکه و حجم مصرف
 روزانه و هفتگی را روی یک کارت کوچک نشان می‌دهد. برنامه با **Rust، GTK 3 بومی و Cairo** برای **Xfce روی X11** ساخته شده، به‌صورت پیش‌فرض زیر
 پنجره‌های معمولی قرار می‌گیرد و داده‌ها و تنظیمات را روی رایانهٔ خودتان نگه می‌دارد.
 
@@ -98,17 +98,17 @@
 ## نصب
 
 برای Linux Mint 22.3 و Ubuntu 24.04 روی معماری amd64،
-[بستهٔ Debian](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.1/tallydesklet_0.4.1-1_amd64.deb) و
-[فایل SHA256SUMS](https://github.com/saeedt20/TallyDesklet/releases/download/v0.4.1/SHA256SUMS) را از
-[صفحهٔ انتشار نسخهٔ ۰٫۴٫۱](https://github.com/saeedt20/TallyDesklet/releases/tag/v0.4.1) دریافت کنید.
+[بستهٔ Debian](https://github.com/saeedt20/TallyDesklet/releases/download/v0.5.0/tallydesklet_0.5.0-1_amd64.deb) و
+[فایل SHA256SUMS](https://github.com/saeedt20/TallyDesklet/releases/download/v0.5.0/SHA256SUMS) را از
+[صفحهٔ انتشار نسخهٔ ۰٫۵٫۰](https://github.com/saeedt20/TallyDesklet/releases/tag/v0.5.0) دریافت کنید.
 این فرمان‌ها را از پوشهٔ دریافت فایل‌ها اجرا کنید.
 
 <div dir="ltr">
 
 ```bash
 sha256sum -c SHA256SUMS
-install -m 644 tallydesklet_0.4.1-1_amd64.deb /tmp/tallydesklet_0.4.1-1_amd64.deb
-sudo apt install /tmp/tallydesklet_0.4.1-1_amd64.deb
+install -m 644 tallydesklet_0.5.0-1_amd64.deb /tmp/tallydesklet_0.5.0-1_amd64.deb
+sudo apt install /tmp/tallydesklet_0.5.0-1_amd64.deb
 tallydesklet
 ```
 
@@ -144,6 +144,16 @@ tallydesklet
 گزینهٔ **Start at login** را از تنظیمات فعال یا غیرفعال کنید. این گزینه به
 اجرای نصب‌شده در مسیر `/usr/bin/tallydesklet` نیاز دارد و در اجرای صرفاً از
 کد منبع در دسترس نیست. وضعیت آن از ورودی autostart مخصوص کاربر در XDG خوانده می‌شود.
+
+### نمایش سرعت شبکه در پنل Xfce
+
+۱. در تنظیمات تالی‌دسکلت، بخش **پایش** را باز کنید. گزینهٔ **سرعت شبکه در پنل** را روشن کنید و **اعمال تغییرات** را بزنید.
+
+۲. در صورت نیاز، افزونهٔ پایشگر عمومی را با `sudo apt install xfce4-genmon-plugin` نصب کنید. از بخش افزودن آیتم‌های پنل، **Generic Monitor** را اضافه کنید و آن را به انتهای پنل یا محل دلخواه ببرید.
+
+۳. در تنظیمات افزونه، فرمان `tallydesklet --panel-meter` را وارد کنید، نمایش برچسب را خاموش کنید و دورهٔ به‌روزرسانی را روی یک ثانیه بگذارید.
+
+پنل سرعت دریافت و ارسال همان رابط شبکهٔ کارت را نشان می‌دهد. وقتی گزینه خاموش یا تالی‌دسکلت بسته باشد، عددی نمایش داده نمی‌شود.
 
 ### ارتقا از Mint Meter
 
@@ -240,7 +250,7 @@ sudo apt install build-essential pkg-config libgtk-3-dev libfontconfig-dev \
 
 ساخت بدون دسترسی ریشه، آزمون‌ها را اجرا می‌کند و بستهٔ مخصوص معماری سیستم
 را همراه با `dist/SHA256SUMS` می‌سازد. در معماری amd64 می‌توانید آن را با
-`sudo apt install ./dist/tallydesklet_0.4.1-1_amd64.deb` نصب کنید.
+`sudo apt install ./dist/tallydesklet_0.5.0-1_amd64.deb` نصب کنید.
 پایتون برای ابزار ساخت بسته و آزمون گرافیکی استفاده می‌شود.
 
 <details>

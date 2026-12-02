@@ -17,7 +17,8 @@
     "ram": true,
     "disk": true,
     "network": true,
-    "usage": true
+    "usage": true,
+    "panel_meter": false
   },
   "usage": {
     "week_start": 6

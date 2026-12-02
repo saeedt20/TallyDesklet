@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — 2 December 2026
+
+- Localize the TallyDesklet name in Persian and mirror native controls and dialogs.
+- Add an optional Xfce panel meter for live download and upload speeds.
+- Optimize the stripped Rust release executable for size.
+
 ## 0.4.1 — 30 November 2026
 
 - Reduce the Debian download by linking to the preview gallery from the installed documentation.

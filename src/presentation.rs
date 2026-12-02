@@ -10,7 +10,7 @@ static PERSIAN: LazyLock<HashMap<String, String>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../data/strings.json")).expect("bundled translations")
 });
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Locale {
     pub rtl: bool,
     persian: bool,

@@ -43,6 +43,8 @@ pub struct Display {
     pub disk: bool,
     pub network: bool,
     pub usage: bool,
+    #[serde(default)]
+    pub panel_meter: bool,
 }
 
 impl Display {
@@ -404,7 +406,7 @@ impl Autostart {
                     _ => executable.push(ch),
                 }
             }
-            let text = format!("[Desktop Entry]\nType=Application\nName=TallyDesklet\nExec=\"{executable}\"\nIcon=tallydesklet\nTerminal=false\nHidden=false\n");
+            let text = format!("[Desktop Entry]\nType=Application\nName=TallyDesklet\nName[fa]=تالی‌دسکلت\nExec=\"{executable}\"\nIcon=tallydesklet\nTerminal=false\nHidden=false\n");
             atomic_write(&self.entry, text.as_bytes())
         } else {
             remove_optional(&self.entry)

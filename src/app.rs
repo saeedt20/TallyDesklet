@@ -16,7 +16,10 @@ use std::{
     time::Duration,
 };
 
-const HELP: &str = "TallyDesklet — a compact desktop system monitor\n\nUsage: tallydesklet [--settings | --reset-position | --quit | --version]";
+mod panel;
+
+const APP_ID: &str = "org.tallydesklet.Widget";
+const HELP: &str = "TallyDesklet — a compact desktop system monitor\n\nUsage: tallydesklet [--settings | --reset-position | --quit | --version | --panel-meter]";
 
 pub fn run(args: Vec<String>) -> u8 {
     match args.get(1).map(String::as_str) {
@@ -26,6 +29,10 @@ pub fn run(args: Vec<String>) -> u8 {
         }
         Some("--help" | "-h") if args.len() == 2 => {
             println!("{HELP}");
+            return 0;
+        }
+        Some("--panel-meter") if args.len() == 2 => {
+            println!("{}", panel::read());
             return 0;
         }
         Some("--settings" | "--reset-position" | "--quit") if args.len() == 2 => (),
@@ -44,10 +51,8 @@ pub fn run(args: Vec<String>) -> u8 {
     glib::set_prgname(Some("tallydesklet"));
     glib::set_application_name("TallyDesklet");
 
-    let application = gtk::Application::new(
-        Some("org.tallydesklet.Widget"),
-        gio::ApplicationFlags::HANDLES_COMMAND_LINE,
-    );
+    let application =
+        gtk::Application::new(Some(APP_ID), gio::ApplicationFlags::HANDLES_COMMAND_LINE);
     let state: Rc<RefCell<Option<Rc<App>>>> = Rc::new(RefCell::new(None));
     let running = state.clone();
     application.connect_command_line(move |application, command| {
@@ -111,6 +116,7 @@ pub(crate) struct App {
     store: ConfigStore,
     collector: RefCell<Option<Collector>>,
     polling: Cell<Option<glib::SourceId>>,
+    panel: Cell<Option<gio::RegistrationId>>,
     engine: RefCell<Engine>,
     notifications: RefCell<HashMap<Metric, glib::JoinHandle<()>>>,
 }
@@ -124,6 +130,12 @@ impl App {
         let collector = Collector::start(config.clone())?;
         let app = Self::new(application, config, store, notice);
         app.collector.replace(Some(collector));
+        if let Some(bus) = application.dbus_connection() {
+            match panel::export(&bus, &app) {
+                Ok(id) => app.panel.set(Some(id)),
+                Err(error) => eprintln!("TallyDesklet panel meter: {error}"),
+            }
+        }
         let weak = Rc::downgrade(&app);
         app.polling.set(Some(glib::timeout_add_local(
             Duration::from_millis(200),
@@ -150,6 +162,7 @@ impl App {
         notice: Option<String>,
     ) -> Rc<Self> {
         ui::register_fonts();
+        gtk::Widget::set_default_direction(ui::widget_direction(Locale::from(&config).rtl));
         let app = Rc::new(Self {
             application: application.clone(),
             config: RefCell::new(config),
@@ -161,6 +174,7 @@ impl App {
             store,
             collector: RefCell::new(None),
             polling: Cell::new(None),
+            panel: Cell::new(None),
             engine: RefCell::default(),
             notifications: RefCell::default(),
         });
@@ -187,7 +201,9 @@ impl App {
 
     pub fn preview(&self, draft: Option<Config>) {
         self.preview.replace(draft);
-        self.card.apply(&self.preview_config());
+        let config = self.preview_config();
+        gtk::Widget::set_default_direction(ui::widget_direction(Locale::from(&config).rtl));
+        self.card.apply(&config);
     }
 
     pub fn open_settings(self: &Rc<Self>) {
@@ -215,7 +231,11 @@ impl App {
         let mut next = self.config.borrow().clone();
         update(&mut next.window);
         if let Err(error) = self.store.save(&next) {
-            self.status(&format!("Preferences could not be saved: {error}"));
+            let locale = Locale::from(&next);
+            self.status(&format!(
+                "{} · {error}",
+                locale.text("Preferences could not be saved")
+            ));
         }
         self.config.replace(next);
     }
@@ -332,6 +352,9 @@ impl App {
     }
 
     fn stop(&self) {
+        if let (Some(bus), Some(id)) = (self.application.dbus_connection(), self.panel.take()) {
+            let _ = bus.unregister_object(id);
+        }
         if let Some(source) = self.polling.take() {
             source.remove();
         }

@@ -1,7 +1,7 @@
 //! Managed X11 desktop window and compact live readings.
 
 use super::{
-    icon, localize_direction, monitor_id, name,
+    icon, monitor_id, name,
     render::{self, CardData},
     style,
 };
@@ -257,6 +257,14 @@ impl Card {
             .map_or_else(Vec::new, |sample| sample.interfaces.clone())
     }
 
+    pub(crate) fn recent_network(&self, generation: u64) -> Option<crate::network::Rate> {
+        let data = self.data.borrow();
+        let sample = data.sample.as_ref()?;
+        (sample.generation == generation
+            && crate::metrics::monotonic_time() - sample.time <= crate::network::MAX_GAP)
+            .then(|| sample.network.clone())
+    }
+
     fn summary(&self, cfg: &Config) -> String {
         let loc = Locale::from(cfg);
         let readings = self.data.borrow();
@@ -315,6 +323,8 @@ impl Card {
 
     pub fn apply(&self, cfg: &Config) {
         let loc = Locale::from(cfg);
+        self.window.set_title(loc.text("TallyDesklet"));
+        name(&self.canvas, loc.text("TallyDesklet"));
         let palette = Palette::from(cfg);
         let theme = palette.theme;
         let [w, h] = Self::size(cfg);
@@ -488,7 +498,6 @@ impl Card {
                 }
             }
         }
-        localize_direction(&menu, loc.rtl);
         menu.show_all();
         self.menu.replace(Some(menu.clone()));
         menu.popup_at_pointer(Some(event));

@@ -16,7 +16,7 @@ Act as the developer of this project. Build, test, document, and package a worki
 
 Read this entire document before implementing. Inspect the actual development environment and any existing repository instructions. Make reasonable implementation decisions, record them briefly, and proceed through the work. Do not stop at a plan, static mockup, or partial scaffold. Ask questions only when a missing decision genuinely blocks progress. Do not claim that a test, installation, or desktop behavior was verified unless it actually was.
 
-The owner-selected name is **TallyDesklet**, package and command `tallydesklet`, current version `0.4.1`. The earlier name was Mint Meter. Use original artwork and no Apple branding.
+The owner-selected name is **TallyDesklet**, package and command `tallydesklet`, current version `0.5.0`. The earlier name was Mint Meter. Use original artwork and no Apple branding.
 
 On first launch, import legacy `mint-meter` preferences and usage only when the
 new `tallydesklet` file is absent, preserving the original files. Keep the
@@ -454,3 +454,14 @@ Continue TallyDesklet; retain the existing sampler, usage migration, CLI and des
 ## 17. Version 0.3.1 — owner-requested header simplification
 
 Replace the widget's CPU/chip logo, System label and Live/warm-up dot/text with one literal **TallyDesklet** name. Keep the settings gear at the opposite edge. Brand text is LTR internally, left-aligned in English and right-aligned in the Persian layout. Keep existing header height, drag target, metrics, graphs, compact mode and themes.
+
+## 18. Version 0.5 — Persian layout and Xfce panel meter
+
+Localize the visible brand as تالی‌دسکلت in Persian and use the selected
+language direction for native controls. Keep paths and network interface
+identifiers literal, and charts chronological.
+
+Add an opt-in panel display for the card’s live download and upload rates.
+Use Xfce Generic Monitor with a read-only command that reuses the running
+instance’s samples over the local session bus. The user places the item in
+their own panel.

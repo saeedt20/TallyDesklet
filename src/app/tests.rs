@@ -44,11 +44,42 @@ fn find<T: IsA<gtk::Widget>>(root: &gtk::Widget, name: &str) -> Option<T> {
         .find_map(|child| find(child, name))
 }
 
+fn native_close_button(widget: &gtk::Widget) -> Option<gtk::Widget> {
+    let style = widget.style_context();
+    if style.has_class("titlebutton") && style.has_class("close") {
+        return Some(widget.clone());
+    }
+    let mut found = None;
+    widget.downcast_ref::<gtk::Container>()?.forall(|child| {
+        if found.is_none() {
+            found = native_close_button(child);
+        }
+    });
+    found
+}
+
+fn check_titlebar(dialog: &gtk::Dialog, rtl: bool) {
+    let header = dialog.titlebar().unwrap();
+    let expected = ui::widget_direction(rtl);
+    iterate_until(|| {
+        let Some(close) = native_close_button(&header) else {
+            return false;
+        };
+        close.direction() == expected
+            && close
+                .translate_coordinates(dialog, 0, 0)
+                .is_some_and(|(x, _)| (x < dialog.allocated_width() / 2) == rtl)
+    });
+}
+
 #[test]
 #[ignore = "requires a private graphical session, D-Bus and XDG profile"]
 fn gtk_settings_and_notifications() {
     assert_eq!(std::env::var("TALLYDESKLET_GUI_TESTS").as_deref(), Ok("1"));
     gtk::init().unwrap();
+    gtk::Settings::default()
+        .unwrap()
+        .set_property("gtk-decoration-layout", ":minimize,maximize,close");
     let application = gtk::Application::new(
         Some("org.tallydesklet.Smoke"),
         gio::ApplicationFlags::NON_UNIQUE,
@@ -62,6 +93,7 @@ fn gtk_settings_and_notifications() {
     app.open_settings();
     let settings = app.settings.borrow().as_ref().unwrap().clone();
     let root = settings.dialog.upcast_ref();
+    check_titlebar(&settings.dialog, false);
     find::<gtk::Switch>(root, "Compact layout")
         .unwrap()
         .set_active(true);
@@ -98,10 +130,30 @@ fn gtk_settings_and_notifications() {
         .set_active_id(Some("fa"));
     iterate_until(|| app.preview_config().display.language == "fa");
     assert_eq!(settings.dialog.direction(), gtk::TextDirection::Rtl);
+    check_titlebar(&settings.dialog, true);
     assert_eq!(app.config.borrow().display.language, "en");
 
     let loc = Locale::from(&app.preview_config());
+    for page in [
+        "Appearance",
+        "Display & language",
+        "Monitoring",
+        "Desktop & startup",
+        "Alerts",
+        "About",
+    ] {
+        let tab = find::<gtk::Button>(root, loc.text(page)).unwrap();
+        tab.clicked();
+        assert_eq!(tab.direction(), gtk::TextDirection::Rtl);
+    }
+    let brand = find::<gtk::Label>(root, "تالی‌دسکلت").unwrap();
+    assert_eq!(brand.direction(), gtk::TextDirection::Rtl);
+    let panel = find::<gtk::Switch>(root, loc.text("Panel network meter")).unwrap();
+    assert_eq!(panel.direction(), gtk::TextDirection::Rtl);
+    panel.set_active(true);
+    assert!(!app.config.borrow().display.panel_meter);
     let disk = find::<gtk::Entry>(root, loc.text("Disk path")).unwrap();
+    assert_eq!(disk.direction(), gtk::TextDirection::Ltr);
     disk.set_text("relative");
     settings.dialog.response(gtk::ResponseType::Apply);
     assert!(!path.exists());
@@ -111,6 +163,7 @@ fn gtk_settings_and_notifications() {
     settings.dialog.response(gtk::ResponseType::Apply);
     let saved = ConfigStore::at(path, None).load().unwrap().0;
     assert_eq!(saved.display.language, "fa");
+    assert!(saved.display.panel_meter);
     assert_eq!(saved.disk.path, literal.to_str().unwrap());
     settings.destroy();
 
